@@ -1,68 +1,84 @@
-import { formatPrice } from '@/lib/utils';
-import { Property } from '@/types/property';
 import Image from 'next/image';
-import { useEffect, useRef } from 'react';
+
+import { useMap } from '@vis.gl/react-google-maps';
+
+import { useRequestDisplayMode } from '@/hooks';
+import { cn, formatPrice } from '@/lib/utils';
+import { Property } from '@/types/property';
+
+import { Skeleton } from '../Utility/Skeleton';
 import { useMapStore } from './mapStore';
 
 export default function ActivePropertyTeaser({
-	property
+  property
 }: {
-	property: Property;
+  property: Property;
 }) {
-	const teaserRef = useRef<HTMLDivElement>(null);
-	const { setActivePropertyId } = useMapStore();
+  const map = useMap();
+  const requestDisplayMode = useRequestDisplayMode();
+  const { setActiveProperty, activeProperty } = useMapStore();
+  const isActive = activeProperty?.uniqueId === property.uniqueId;
 
-	useEffect(() => {
-		const handleClickOutside = (event: MouseEvent) => {
-			if (
-				teaserRef.current &&
-				!teaserRef.current.contains(event.target as Node)
-			) {
-				setActivePropertyId(null);
-			}
-		};
+  function handleClick() {
+    requestDisplayMode('fullscreen');
+    setActiveProperty(property);
 
-		document.addEventListener('mousedown', handleClickOutside);
+    map?.panTo({
+      lat: property?.raw.latitude as number,
+      lng: property?.raw.longitude as number
+    });
 
-		return () => {
-			document.removeEventListener('mousedown', handleClickOutside);
-		};
-	}, [setActivePropertyId]);
+    map?.setZoom(17);
+  }
 
-	return (
-		<div
-			className={
-				'w-full flex justify-center absolute bottom-0 py-4 z-50 pointer-events-none'
-			}
-		>
-			<div
-				ref={teaserRef}
-				id={`active-property-teaser-${property.uniqueId}`}
-				className={
-					'bg-white rounded-xl w-[80%] max-w-[500px] overflow-hidden shadow-lg grid grid-cols-[100px_1fr] items-center h-[100px] starting:translate-y-full transition-transform duration-300 pointer-events-auto'
-				}
-			>
-				<div className={'w-[100px] relative h-full'}>
-					<Image
-						src={
-							`${property.raw.ec_thumbnails?.[0]}?qlt=100&wid=500&fit=constrain` ||
-							''
-						}
-						alt={property.raw.ec_brand || ''}
-						fill
-						className={'object-cover'}
-					/>
-				</div>
-				<div className={'py-2 px-4'}>
-					<h3 className={'font-medium'}>{property.raw.ec_brand}</h3>
-					<p className={'text-sm text-gray-500'}>
-						{property.raw.available_units} available units
-					</p>
-					<p className={'text-sm'}>
-						Base rent from {formatPrice(property.raw.min_price as number)}
-					</p>
-				</div>
-			</div>
-		</div>
-	);
+  return (
+    <div
+      id={property.uniqueId}
+      className={cn(
+        'group relative grid h-[100px] w-full cursor-pointer grid-cols-[100px_1fr] items-center overflow-hidden rounded-lg bg-white shadow-lg transition-colors',
+        { 'bg-[#f5ebdc]': isActive }
+      )}
+      onClick={handleClick}
+    >
+      <span
+        className={
+          'absolute inset-0 z-10 rounded-lg border-2 border-transparent transition-all group-hover:border-[#0077d4]'
+        }
+      />
+      <div className={'relative h-full w-[100px]'}>
+        {property.raw.ec_thumbnails?.[0] ? (
+          <Image
+            src={
+              `${property.raw.ec_thumbnails?.[0]}?qlt=100&wid=500&fit=constrain` ||
+              ''
+            }
+            alt={property.raw.ec_brand || ''}
+            fill
+            sizes={'(max-width: 768px) 100px'}
+            className={'object-cover'}
+            loading='lazy'
+          />
+        ) : (
+          <Skeleton className={'h-full w-full'} />
+        )}
+      </div>
+      <div className={'px-4 py-2'}>
+        <h3 className={'mb-2 font-medium'}>{property.raw.ec_brand}</h3>
+        {property.raw.available_units === -1 ? (
+          <p className={'text-sm'}>
+            Contact the community for more information on price and availability
+          </p>
+        ) : (
+          <>
+            <p className={'text-sm text-gray-500'}>
+              {property.raw.available_units} available units
+            </p>
+            <p className={'text-sm'}>
+              Base rent from {formatPrice(property.raw.min_price as number)}
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
 }
