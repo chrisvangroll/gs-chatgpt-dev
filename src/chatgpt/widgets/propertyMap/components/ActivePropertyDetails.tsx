@@ -4,6 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect } from 'react';
 
+import Address from '@/components/Utility/Address';
+import { Skeleton } from '@/components/Utility/Skeleton';
+import { Button } from '@/components/ui/button';
 import {
   Carousel,
   CarouselContent,
@@ -12,10 +15,7 @@ import {
   CarouselPrevious
 } from '@/components/ui/carousel';
 
-import Address from '../Utility/Address';
-import { Skeleton } from '../Utility/Skeleton';
-import { Button } from '../ui/button';
-import { useMapStore } from './mapStore';
+import { useMapStore } from '../store';
 
 export default function ActivePropertyDetails({
   masterId

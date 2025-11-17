@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
-import { searchProperties } from '@/lib/coveo';
+import { getPropertiesServer } from '@/actions/properties';
+import { coveo } from '@/lib/coveo';
 import { Property } from '@/types/property';
 import { PropertyDetail } from '@/types/propertyDetail';
 
@@ -28,11 +29,13 @@ export const useMapStore = create<MapStore>((set) => ({
     set({ propertyDetail });
   },
   setProperties: async () => {
-    const properties = await searchProperties({
-      numberOfResults: 22
-      // aq: '@city==atlanta'
+    const { results: properties } = await coveo.search.query({
+      numberOfResults: 100,
+      pipeline: 'ChatGPT App',
+      childField: '@city_state',
+      aq: '@city=atlanta'
     });
-    set({ properties: properties as Property[] });
+    set({ properties: properties as unknown as Property[] });
   },
   setActivePropertyId: (propertyId: string | null) =>
     set({ activePropertyId: propertyId }),
@@ -41,11 +44,17 @@ export const useMapStore = create<MapStore>((set) => ({
 }));
 
 export const getProperties = async ({
-  numberOfResults = 10
+  numberOfResults = 10,
+  aq
 }: {
   numberOfResults?: number;
+  aq: string;
 }) => {
-  return (await searchProperties({ numberOfResults })) as Property[];
+  const properties = await getPropertiesServer({
+    numberOfResults,
+    aq
+  });
+  return properties as unknown as Property[];
 };
 
 export const useActivePropertyId = () => {

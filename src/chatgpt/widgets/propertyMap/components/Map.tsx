@@ -6,14 +6,15 @@ import { Map as GoogleMap } from '@vis.gl/react-google-maps';
 import { XIcon } from 'lucide-react';
 
 import GreystarLogo from '@/assets/svg/GreystarLogo';
+import FullscreenButton from '@/components/shared/FullscreenButton';
 import { useDisplayMode, useRequestDisplayMode, useWidgetProps } from '@/hooks';
 import { cn } from '@/lib/utils';
 import { Property } from '@/types/property';
 
+import { useMapStore } from '../store';
 import ActivePropertyDetails from './ActivePropertyDetails';
 import ActivePropertyTeaser from './ActivePropertyTeaser';
 import PropertyMarkers from './PropertyMarkers';
-import { useMapStore } from './mapStore';
 
 interface MapProps {
   className?: string;
@@ -24,6 +25,9 @@ interface MapProps {
   defaultZoom?: number;
   gestureHandling?: 'greedy' | 'none' | 'auto';
   disableDefaultUI?: boolean;
+  nearbyPlaces?: google.maps.places.Place[];
+  searchQuery?: string;
+  properties?: Property[];
 }
 
 export default function Map({
@@ -31,24 +35,17 @@ export default function Map({
   defaultCenter = { lat: 38.899939, lng: -95.5795 },
   defaultZoom = 5,
   gestureHandling = 'greedy',
-  disableDefaultUI = true
+  disableDefaultUI = true,
+  nearbyPlaces = [],
+  searchQuery = '',
+  properties = []
 }: MapProps) {
-  const properties = useWidgetProps<{ properties: Property[] }>();
   const activePropertyRef = useRef<HTMLDivElement>(null);
   const isFullscreen = useDisplayMode() === 'fullscreen';
   // const isFullscreen = true;
-  const requestDisplayMode = useRequestDisplayMode();
-  const propertiesRef = useRef<HTMLDivElement>(null);
-  const {
-    activeProperty,
-    setActiveProperty
-    // properties,
-    // setProperties
-  } = useMapStore();
 
-  // useEffect(() => {
-  // 	setProperties();
-  // }, []);
+  const propertiesRef = useRef<HTMLDivElement>(null);
+  const { activeProperty, setActiveProperty } = useMapStore();
 
   useEffect(() => {
     if (propertiesRef.current) {
@@ -61,8 +58,6 @@ export default function Map({
     }
   }, [activeProperty]);
 
-  // console.log(properties);
-
   return (
     <div
       className={cn(
@@ -71,29 +66,7 @@ export default function Map({
       )}
     >
       <GreystarLogo className='pointer-events-none absolute top-4 left-1/2 z-50 w-24 -translate-x-1/2' />
-      {!isFullscreen && (
-        <button
-          aria-label='Enter fullscreen'
-          data-expand-button
-          className='fixed top-4 right-4 z-50 cursor-pointer rounded-full bg-white p-2.5 text-slate-700 shadow-lg ring-1 ring-slate-900/10 transition-colors hover:bg-slate-50'
-          onClick={() => requestDisplayMode('fullscreen')}
-        >
-          <svg
-            className='h-5 w-5'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth={1.5}
-            viewBox='0 0 24 24'
-            aria-hidden='true'
-          >
-            <path
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              d='M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15'
-            />
-          </svg>
-        </button>
-      )}
+      {!isFullscreen && <FullscreenButton />}
       <div className={'relative h-full overflow-hidden'}>
         <div
           className={cn(
@@ -112,7 +85,8 @@ export default function Map({
               }
             >
               <div className={'flex w-[400px] flex-col gap-2'}>
-                {properties.properties.map((property) => (
+                {properties.map((property) => (
+                  // {properties.properties.map((property) => (
                   <ActivePropertyTeaser
                     key={property.uniqueId}
                     property={property}
@@ -155,7 +129,7 @@ export default function Map({
           disableDefaultUI={disableDefaultUI}
           mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID!}
         >
-          {properties && <PropertyMarkers />}
+          {properties.length > 0 && <PropertyMarkers properties={properties} />}
         </GoogleMap>
       </div>
     </div>

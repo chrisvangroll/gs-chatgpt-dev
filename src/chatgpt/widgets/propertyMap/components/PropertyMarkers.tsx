@@ -9,25 +9,29 @@ import { useMap } from '@vis.gl/react-google-maps';
 import { useDisplayMode, useWidgetProps } from '@/hooks';
 import { Property } from '@/types/property';
 
+import { setActiveProperty } from '../store';
 import PropertyMarker from './PropertyMarker';
-import { setActiveProperty } from './mapStore';
 
-export default function PropertyMarkers() {
+export default function PropertyMarkers({
+  properties
+}: {
+  properties: Property[];
+}) {
   const map = useMap();
   const [markers, setMarkers] = useState<{ [key: string]: Marker }>({});
   const clusterer = new MarkerClusterer({ map });
-  const properties = useWidgetProps<{ properties: Property[] }>();
+  // const properties = useWidgetProps<{ properties: Property[] }>();
   const isFullscreen = useDisplayMode() === 'fullscreen';
   // const { properties } = useMapStore();
 
-  useEffect(() => {
-    setActiveProperty(null);
-  }, [properties.properties]);
+  // useEffect(() => {
+  //   setActiveProperty(null);
+  // }, [properties]);
 
   useEffect(() => {
     const bounds = new google.maps.LatLngBounds();
 
-    properties.properties.forEach((property) => {
+    properties.forEach((property) => {
       bounds.extend({
         lat: property.raw.latitude,
         lng: property.raw.longitude
@@ -64,7 +68,7 @@ export default function PropertyMarkers() {
 
   return (
     <>
-      {properties?.properties.map((property) => (
+      {properties.map((property) => (
         <PropertyMarker
           key={property.uniqueId}
           property={property}

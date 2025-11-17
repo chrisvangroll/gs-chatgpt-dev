@@ -1,9 +1,10 @@
 import { createMcpHandler } from 'mcp-handler';
 
-import propertyMapConfig from '../openai/property-map/property-map.config';
+import propertyMap from '@/chatgpt/widgets/propertyMap';
 
 const handler = createMcpHandler(async (server) => {
-  await propertyMapConfig(server);
+  // Widgets
+  await propertyMap(server);
 });
 
 export const GET = handler;

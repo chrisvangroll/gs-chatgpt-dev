@@ -34,3 +34,19 @@ export type Widget = {
   description: string;
   widgetDomain: string;
 };
+
+export type NearbyRequest = {
+  latitude: number;
+  longitude: number;
+  radius: number;
+  includedPrimaryTypes: string[];
+};
+
+export type FieldMapping = Record<
+  string,
+  {
+    field: string;
+    operator: string;
+    transform?: (value: string | number | string[]) => string;
+  }
+>;

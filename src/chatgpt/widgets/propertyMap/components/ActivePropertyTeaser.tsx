@@ -2,12 +2,12 @@ import Image from 'next/image';
 
 import { useMap } from '@vis.gl/react-google-maps';
 
+import { Skeleton } from '@/components/Utility/Skeleton';
 import { useRequestDisplayMode } from '@/hooks';
 import { cn, formatPrice } from '@/lib/utils';
 import { Property } from '@/types/property';
 
-import { Skeleton } from '../Utility/Skeleton';
-import { useMapStore } from './mapStore';
+import { useMapStore } from '../store';
 
 export default function ActivePropertyTeaser({
   property

@@ -10,7 +10,7 @@ import { useDisplayMode } from '@/hooks';
 import { cn, formatPrice } from '@/lib/utils';
 import { Property } from '@/types/property';
 
-import { useMapStore } from './mapStore';
+import { useMapStore } from '../store';
 
 interface PropertyMarkerProps {
   property: Property;
